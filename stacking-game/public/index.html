@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Вход / Регистрация</title>
+		<link rel="stylesheet" href="../css/login.css" />
+	</head>
+	<body>
+		<div class="auth-container">
+			<h1>АВТОРИЗАЦИЯ</h1>
+
+			<div class="input-line">
+				<span class="label-text">ЛОГИН</span>
+				<input type="text" id="username" autocomplete="off" />
+			</div>
+
+			<div class="input-line">
+				<span class="label-text">ПАРОЛЬ</span>
+				<input type="password" id="password" autocomplete="off" />
+			</div>
+
+			<button class="btn" id="loginBtn">ВОЙТИ</button>
+			<button class="btn" id="registerBtn">РЕГИСТРАЦИЯ</button>
+
+			<p id="message"></p>
+		</div>
+
+		<script type="module">
+			import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'
+			import {
+				getAuth,
+				createUserWithEmailAndPassword,
+				signInWithEmailAndPassword,
+			} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js'
+			import {
+				getFirestore,
+				collection,
+				doc,
+				getDoc,
+				setDoc,
+			} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js'
+
+			const firebaseConfig = {
+				apiKey: 'AIzaSyCg0b3BEBUbjz1zbYESHXI0PZYAB6w1gC8',
+				authDomain: 'stacking-game-62e68.firebaseapp.com',
+				projectId: 'stacking-game-62e68',
+				storageBucket: 'stacking-game-62e68.firebasestorage.app',
+				messagingSenderId: '1060205292141',
+				appId: '1:1060205292141:web:0d68907a56be73540d2d64',
+			}
+
+			const app = initializeApp(firebaseConfig)
+			const auth = getAuth(app)
+			const db = getFirestore(app)
+
+			const usernameInput = document.getElementById('username')
+			const passwordInput = document.getElementById('password')
+			const message = document.getElementById('message')
+
+			// Регистрация
+			document
+				.getElementById('registerBtn')
+				.addEventListener('click', async () => {
+					try {
+						const username = usernameInput.value.trim()
+						const password = passwordInput.value.trim()
+						if (!username || !password) {
+							message.textContent = 'Введите имя и пароль!'
+							return
+						}
+
+						// Проверка, занят ли ник
+						const userRef = doc(collection(db, 'users'), username.toLowerCase())
+						const userSnap = await getDoc(userRef)
+						if (userSnap.exists()) {
+							message.textContent = 'Имя уже занято!'
+							return
+						}
+
+						const email = username.toLowerCase() + '@stackgame.com'
+						await createUserWithEmailAndPassword(auth, email, password)
+
+						await setDoc(userRef, {
+							username: username.toLowerCase(),
+							displayName: username,
+							bestScore: 0,
+						})
+
+						window.location.href = 'menu.html'
+					} catch (error) {
+						message.textContent = 'Ошибка регистрации: ' + error.message
+					}
+				})
+
+			// Вход
+			document
+				.getElementById('loginBtn')
+				.addEventListener('click', async () => {
+					try {
+						const username = usernameInput.value.trim()
+						const password = passwordInput.value.trim()
+						if (!username || !password) {
+							message.textContent = 'Введите имя и пароль!'
+							return
+						}
+
+						const email = username.toLowerCase() + '@stackgame.com'
+						await signInWithEmailAndPassword(auth, email, password)
+						window.location.href = 'menu.html'
+					} catch (error) {
+						message.textContent = 'Неверные данные!'
+					}
+				})
+		</script>
+	</body>
+</html>
