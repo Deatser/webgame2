@@ -1,0 +1,100 @@
+/* Основной фон страницы */
+body {
+	margin: 0;
+	font-family: 'Segoe UI', sans-serif;
+	background: #0e0e0f;
+	color: #e5e5e5;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	height: 100vh;
+	overflow: hidden;
+}
+
+/* Игровой контейнер */
+.playerArea {
+	width: 700px;
+	min-height: 1200px;
+	margin: 20px;
+	position: relative;
+	overflow: hidden;
+	border-radius: 12px;
+	background: linear-gradient(
+		135deg,
+		rgba(40, 40, 50, 0.7),
+		rgba(70, 70, 90, 0.7)
+	);
+	backdrop-filter: blur(8px);
+	box-shadow: 20px 20px 30px rgba(0, 0, 0, 0.7);
+}
+
+/* Пол */
+.floor {
+	position: absolute;
+	bottom: 0;
+	width: 100%;
+	height: 3px;
+	background: #555;
+}
+
+/* Кубы */
+.block {
+	width: 150px;
+	height: 150px;
+	position: absolute;
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	background: linear-gradient(135deg, #ff4f4f, #ff1a1a);
+	border-radius: 6px;
+	box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* Надпись очков */
+.score {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	font-weight: bold;
+	font-size: 20px;
+	color: #ffffff;
+	text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+	z-index: 1000;
+}
+
+/* Оверлей при конце игры */
+.overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(15, 15, 15, 0.85);
+	color: #fff;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	font-size: 24px;
+	text-align: center;
+	backdrop-filter: blur(5px);
+	border-radius: 12px;
+}
+
+/* Кнопки в оверлее */
+.overlay button {
+	margin: 10px;
+	padding: 12px 24px;
+	font-size: 18px;
+	border: none;
+	border-radius: 8px;
+	background: #242428;
+	color: #e5e5e5;
+	cursor: pointer;
+	transition: 0.25s ease;
+}
+
+.overlay button:hover {
+	background: #3a3a40;
+	transform: translateY(-2px);
+}

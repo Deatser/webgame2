@@ -1,0 +1,66 @@
+body {
+	margin: 0;
+	height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background: #0e0e0f;
+	font-family: 'Segoe UI', sans-serif;
+	color: #e5e5e5;
+}
+
+.menu-container {
+	width: 450px;
+	display: flex;
+	flex-direction: column;
+	gap: 25px;
+	text-align: center;
+}
+
+/* Заголовок */
+.menu-container h1 {
+	font-size: 28px;
+	letter-spacing: 2px;
+	margin: 0;
+	color: #ffffff;
+}
+
+/* Строки Пользователь и Рекорд */
+.user-label,
+.record-label {
+	font-size: 16px;
+	color: #bbbbbb;
+	letter-spacing: 1px;
+	margin: 0; /* убираем стандартные отступы */
+}
+
+/* одинаковый отступ сверху и снизу */
+.menu-container h1,
+.user-label,
+.record-label {
+	margin-top: 10px;
+	margin-bottom: 10px;
+}
+
+.btn {
+	width: 100%;
+	padding: 14px 0;
+	font-size: 16px;
+	letter-spacing: 1px;
+	border: none;
+	cursor: pointer;
+	background: #242428;
+	color: #e5e5e5;
+	transition: 0.25s ease;
+}
+
+.btn:hover {
+	background: #3a3a40;
+	transform: translateY(-2px);
+}
+
+.error {
+	color: #ff5454;
+	font-size: 14px;
+	margin-top: 5px;
+}

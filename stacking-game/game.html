@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Игра</title>
+		<link rel="stylesheet" href="css/game.css" />
+	</head>
+	<body>
+		<div id="player1" class="playerArea">
+			<div class="score" id="score1">Очки: 0</div>
+			<div class="floor"></div>
+			<div class="tower" id="tower"></div>
+		</div>
+
+		<script type="module">
+			import { auth, db } from './js/firebase-config.js'
+			import {
+				doc,
+				getDoc,
+				setDoc,
+			} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js'
+
+			const playerArea = document.getElementById('player1')
+			const tower = document.getElementById('tower')
+			const scoreEl = document.getElementById('score1')
+			const floorEl = playerArea.querySelector('.floor')
+			const blockSize = 150
+			let baseSpeed = 2
+			let score = 0
+			let finished = false
+			let cameraOffset = 0
+
+			const currentUser = localStorage.getItem('playerName') || 'guest'
+			let bestScore = 0
+
+			async function fetchBestScore() {
+				const userRef = doc(db, 'users', currentUser.toLowerCase())
+				const snapshot = await getDoc(userRef)
+				if (snapshot.exists()) bestScore = snapshot.data().bestScore || 0
+			}
+			fetchBestScore()
+
+			function createBlock() {
+				const block = document.createElement('div')
+				block.classList.add('block')
+				const initialX = playerArea.clientWidth / 2
+				const initialY = 0
+				tower.appendChild(block)
+				block.style.left = initialX + 'px'
+				block.style.top = initialY - cameraOffset + 'px'
+				return {
+					el: block,
+					x: initialX,
+					y: initialY,
+					falling: true,
+					direction: 1,
+					speed: baseSpeed,
+				}
+			}
+
+			let currentBlock = createBlock()
+			const blocks = []
+
+			async function updateFirebaseScore(newScore) {
+				const userRef = doc(db, 'users', currentUser.toLowerCase())
+				const snapshot = await getDoc(userRef)
+				if (snapshot.exists()) {
+					const oldScore = snapshot.data().bestScore || 0
+					if (newScore > oldScore)
+						await setDoc(userRef, { bestScore: newScore }, { merge: true })
+				}
+			}
+
+			function endGame() {
+				finished = true
+				currentBlock.falling = false
+				showFinalOverlay()
+			}
+
+			function showFinalOverlay() {
+				const finalScore = score
+				const isNewRecord = finalScore > bestScore
+				let bestScoreHTML = isNewRecord
+					? `<span style="color:green">${finalScore} (Новый рекорд!)</span>`
+					: bestScore
+
+				const overlay = document.createElement('div')
+				overlay.classList.add('overlay')
+				overlay.innerHTML = `
+                <div>Игра окончена! Очки: ${finalScore}</div>
+                <div>Лучший счет: ${bestScoreHTML}</div>
+                <button id="restartBtn">Заново</button>
+                <button onclick="window.location.href='menu.html'">В меню</button>
+                <button onclick="window.location.href='leaderboard.html'">Рекорды</button>
+            `
+				playerArea.appendChild(overlay)
+				document
+					.getElementById('restartBtn')
+					.addEventListener('click', () => location.reload())
+				updateFirebaseScore(finalScore)
+			}
+
+			function updateCamera() {
+				tower.style.transform = `translateY(${cameraOffset}px)`
+				scoreEl.style.top = '10px'
+				if (currentBlock)
+					currentBlock.el.style.top = currentBlock.y - cameraOffset + 'px'
+			}
+
+			function update() {
+				if (currentBlock.falling) {
+					if (currentBlock.y === 0) {
+						currentBlock.x += currentBlock.direction * currentBlock.speed
+						let leftEdge = currentBlock.x - blockSize / 2
+						let rightEdge = currentBlock.x + blockSize / 2
+						if (leftEdge <= 0) {
+							currentBlock.x = blockSize / 2
+							currentBlock.direction = 1
+						}
+						if (rightEdge >= playerArea.clientWidth) {
+							currentBlock.x = playerArea.clientWidth - blockSize / 2
+							currentBlock.direction = -1
+						}
+						currentBlock.el.style.left = currentBlock.x + 'px'
+					} else {
+						currentBlock.y += 5
+						const floorHeight = floorEl.offsetHeight
+						const floorY = playerArea.clientHeight - floorHeight - blockSize
+						currentBlock.el.style.top = currentBlock.y - cameraOffset + 'px'
+						const topY = blocks.length ? blocks[blocks.length - 1].y : floorY
+						if (currentBlock.y >= topY) {
+							currentBlock.y = topY
+							currentBlock.el.style.top = currentBlock.y - cameraOffset + 'px'
+
+							let missed = false
+							if (blocks.length > 0) {
+								const prev = blocks[blocks.length - 1]
+								if (
+									currentBlock.x + blockSize / 2 < prev.x - blockSize / 2 ||
+									currentBlock.x - blockSize / 2 > prev.x + blockSize / 2
+								)
+									missed = true
+							}
+
+							blocks.push({ ...currentBlock })
+							if (!missed) {
+								score++
+								scoreEl.textContent = 'Очки: ' + score
+								baseSpeed *= 1.05
+								currentBlock.speed = baseSpeed
+								cameraOffset += blockSize
+								updateCamera()
+							} else {
+								function fallToFloor() {
+									currentBlock.y += 5
+									const floorY =
+										playerArea.clientHeight - floorEl.offsetHeight - blockSize
+									if (currentBlock.y >= floorY) {
+										currentBlock.y = floorY
+										currentBlock.el.style.top =
+											currentBlock.y - cameraOffset + 'px'
+										endGame()
+									} else {
+										currentBlock.el.style.top =
+											currentBlock.y - cameraOffset + 'px'
+										requestAnimationFrame(fallToFloor)
+									}
+								}
+								fallToFloor()
+								return
+							}
+
+							currentBlock = createBlock()
+							updateCamera()
+						}
+					}
+				}
+
+				updateCamera()
+				if (!finished) requestAnimationFrame(update)
+			}
+
+			document.addEventListener('mousedown', e => {
+				if (
+					e.button === 0 &&
+					!finished &&
+					currentBlock &&
+					currentBlock.falling &&
+					currentBlock.y === 0
+				) {
+					currentBlock.y = 1
+					baseSpeed *= 1.05
+					currentBlock.speed = baseSpeed
+				}
+			})
+
+			update()
+		</script>
+	</body>
+</html>

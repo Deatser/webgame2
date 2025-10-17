@@ -1,0 +1,86 @@
+/* Общий фон и центрирование */
+body {
+	margin: 0;
+	height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background: #0e0e0f;
+	font-family: 'Segoe UI', sans-serif;
+	color: #e5e5e5;
+}
+
+/* Контейнер */
+.auth-container {
+	width: 450px;
+	display: flex;
+	flex-direction: column;
+	gap: 25px;
+}
+
+/* Заголовок */
+.auth-container h1 {
+	text-align: center;
+	font-size: 28px;
+	letter-spacing: 2px;
+	margin-bottom: 10px;
+	color: #ffffff;
+}
+
+/* Линии ввода */
+.input-line {
+	position: relative;
+	width: 100%;
+	padding: 10px 0;
+	border-bottom: 2px solid #444;
+}
+
+.label-text {
+	font-size: 14px;
+	letter-spacing: 1px;
+	color: #888;
+	position: absolute;
+	top: -10px;
+}
+
+/* Сам инпут теперь без рамки и с фоном */
+.input-line input {
+	width: 100%;
+	background: #1c1c1e; /* другой цвет фона */
+	border: none; /* убираем рамку */
+	outline: none; /* убираем подсветку */
+	font-size: 18px;
+	padding: 12px 5px;
+	color: #ffffff;
+	letter-spacing: 1px;
+}
+
+.input-line input::placeholder {
+	color: #555;
+}
+
+/* Кнопки */
+.btn {
+	width: 100%;
+	padding: 14px 0;
+	font-size: 16px;
+	letter-spacing: 1px;
+	border: none;
+	cursor: pointer;
+	background: #242428;
+	color: #e5e5e5;
+	transition: 0.25s ease;
+}
+
+.btn:hover {
+	background: #3a3a40;
+	transform: translateY(-2px);
+}
+
+/* Сообщения об ошибке */
+#message {
+	margin-top: 5px;
+	font-size: 14px;
+	color: #ff5454;
+	text-align: center;
+}
